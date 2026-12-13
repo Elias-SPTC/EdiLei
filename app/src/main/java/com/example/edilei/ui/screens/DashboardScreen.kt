@@ -1,5 +1,8 @@
 package com.example.edilei.ui.screens
 
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -69,11 +72,25 @@ fun DashboardScreen(
     onSelectImovel: (Imovel) -> Unit,
     onEditarImovelClick: (Imovel) -> Unit,
     onAdicionarImovelClick: () -> Unit,
-    onSalvarSocio: (id: String?, nome: String, email: String, corHex: String) -> Unit
+    onSalvarSocio: (id: String?, nome: String, email: String, corHex: String) -> Unit,
+    onRestaurarBackup: (BackupManager.BackupData) -> Unit
 ) {
     var showGerenciarSociosDialog by remember { mutableStateOf(false) }
     var showOverflowMenu by remember { mutableStateOf(false) }
     val context = LocalContext.current
+
+    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) {
+            val json = BackupManager.lerJsonDeArquivo(context, uri)
+            if (json != null) {
+                val backupData = BackupManager.parseJsonBancoCompleto(json)
+                onRestaurarBackup(backupData)
+                Toast.makeText(context, "Backup restaurado com sucesso!", Toast.LENGTH_LONG).show()
+            } else {
+                Toast.makeText(context, "Erro ao ler arquivo de backup", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
     val currencyFormatter = remember { NumberFormat.getCurrencyInstance(Locale.forLanguageTag("pt-BR")) }
 
     val totalInvestidoEstimado = imoveis.sumOf { it.valorLanceArrematado }
@@ -127,6 +144,13 @@ fun DashboardScreen(
                                         showOverflowMenu = false
                                         val json = BackupManager.gerarJsonBancoCompleto(imoveis, custos, socios)
                                         BackupManager.compartilharArquivoJson(context, "EdiLeiloes_Backup_Geral.json", json)
+                                    }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text("Importar backup") },
+                                    onClick = {
+                                        showOverflowMenu = false
+                                        importLauncher.launch("application/json")
                                     }
                                 )
                             }

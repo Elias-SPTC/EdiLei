@@ -622,10 +622,9 @@ class ImovelRepository {
         observacoes: String
     ) {
         markLocalAction()
-        val socio = _socios.value.find { it.id == socioId }
-        val socioNome = socio?.nome ?: "Desconhecido"
-
         val custoAtual = _custos.value.find { it.id == custoId } ?: return
+        val socio = _socios.value.find { it.id == socioId }
+        val socioNome = socio?.nome ?: ""
 
         val custoAtualizado = custoAtual.copy(
             valorEfetivado = valorEfetivado,
@@ -633,7 +632,7 @@ class ImovelRepository {
             efetuadoPorSocioId = socioId,
             efetuadoPorSocioNome = socioNome,
             dataEfetivacao = System.currentTimeMillis(),
-            observacoes = observacoes.ifBlank { custoAtual.observacoes }
+            observacoes = if (observacoes.isNotBlank()) observacoes else custoAtual.observacoes
         )
 
         val novaLista = _custos.value.map { if (it.id == custoId) custoAtualizado else it }
@@ -655,6 +654,78 @@ class ImovelRepository {
                 .collection("custos")
                 .document(custoId)
                 .update(updateMap)
+        }
+    }
+
+    fun restaurarBackup(backupData: com.example.edilei.utils.BackupManager.BackupData) {
+        markLocalAction()
+        if (backupData.socios.isNotEmpty()) {
+            _socios.value = backupData.socios
+            salvarCacheSocios(backupData.socios)
+        }
+        if (backupData.imoveis.isNotEmpty()) {
+            _imoveis.value = backupData.imoveis
+            salvarCacheImoveis(backupData.imoveis)
+        }
+        if (backupData.custos.isNotEmpty()) {
+            _custos.value = backupData.custos
+            salvarCacheCustos(backupData.custos)
+        }
+
+        val db = firestore ?: return
+        runCatching {
+            backupData.socios.forEach { socio ->
+                db.collection("socios").document(socio.id).set(
+                    mapOf("nome" to socio.nome, "email" to socio.email, "corHex" to socio.corHex)
+                )
+            }
+            backupData.imoveis.forEach { imovel ->
+                val imovelMap = hashMapOf(
+                    "titulo" to imovel.titulo,
+                    "endereco" to imovel.enderecoCompleto,
+                    "rua" to imovel.rua,
+                    "numero" to imovel.numero,
+                    "bairro" to imovel.bairro,
+                    "cidade" to imovel.cidade,
+                    "uf" to imovel.uf,
+                    "condominio" to imovel.condominio,
+                    "bloco" to imovel.bloco,
+                    "apartamento" to imovel.apartamento,
+                    "bancoOrigem" to imovel.bancoOrigem,
+                    "status" to imovel.status.name,
+                    "valorAvaliacao" to imovel.valorAvaliacao,
+                    "valorMatricula" to imovel.valorMatricula,
+                    "valorMercado" to imovel.valorMercado,
+                    "valorLanceArrematado" to imovel.valorLanceArrematado,
+                    "valorVendaPretendido" to imovel.valorVendaPretendido,
+                    "valorVendaRealizado" to imovel.valorVendaRealizado,
+                    "margemLucroDesejada" to imovel.margemLucroDesejada,
+                    "dataArrematacao" to imovel.dataArrematacao,
+                    "dataPosse" to imovel.dataPosse,
+                    "dataRegistro" to imovel.dataRegistro,
+                    "dataVenda" to imovel.dataVenda,
+                    "cadastradoPorSocioNome" to imovel.cadastradoPorSocioNome,
+                    "criadoEm" to imovel.criadoEm
+                )
+                db.collection("imoveis").document(imovel.id).set(imovelMap)
+            }
+            backupData.custos.forEach { custo ->
+                val custoMap = hashMapOf(
+                    "imovelId" to custo.imovelId,
+                    "titulo" to custo.titulo,
+                    "categoria" to custo.categoria.name,
+                    "valorEstimado" to custo.valorEstimado,
+                    "valorEfetivado" to custo.valorEfetivado,
+                    "status" to custo.status.name,
+                    "efetuadoPorSocioId" to custo.efetuadoPorSocioId,
+                    "efetuadoPorSocioNome" to custo.efetuadoPorSocioNome,
+                    "dataCriacao" to custo.dataCriacao,
+                    "dataVencimento" to custo.dataVencimento,
+                    "dataEfetivacao" to custo.dataEfetivacao,
+                    "observacoes" to custo.observacoes
+                )
+                db.collection("imoveis").document(custo.imovelId).collection("custos").document(custo.id).set(custoMap)
+            }
         }
     }
 

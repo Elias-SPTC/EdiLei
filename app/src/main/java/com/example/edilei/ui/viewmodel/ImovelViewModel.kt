@@ -229,4 +229,8 @@ class ImovelViewModel(
     fun removerCusto(custoId: String) {
         repository.removerCusto(custoId)
     }
+
+    fun restaurarBackup(backupData: com.example.edilei.utils.BackupManager.BackupData) {
+        repository.restaurarBackup(backupData)
+    }
 }

@@ -117,7 +117,8 @@ fun EdiLeiApp(
                     onSelectImovel = { imovel -> viewModel.selecionarImovel(imovel.id) },
                     onEditarImovelClick = { imovel -> imovelParaEditar = imovel },
                     onAdicionarImovelClick = { showAddImovelDialog = true },
-                    onSalvarSocio = { id, nome, email, cor -> viewModel.salvarSocio(id, nome, email, cor) }
+                    onSalvarSocio = { id, nome, email, cor -> viewModel.salvarSocio(id, nome, email, cor) },
+                    onRestaurarBackup = { backupData -> viewModel.restaurarBackup(backupData) }
                 )
             }
 
