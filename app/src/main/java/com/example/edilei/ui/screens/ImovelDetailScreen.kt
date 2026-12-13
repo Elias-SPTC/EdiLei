@@ -1,5 +1,8 @@
 package com.example.edilei.ui.screens
 
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -26,6 +29,7 @@ import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
@@ -33,6 +37,8 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
@@ -85,7 +91,8 @@ fun ImovelDetailScreen(
     onEfetivarCusto: (custoId: String, valorEfetivado: Double, socioId: String, observacoes: String) -> Unit,
     onAdicionarCusto: (titulo: String, categoria: CategoriaCusto, valorEstimado: Double) -> Unit,
     onEditarCusto: (custoId: String, novoTitulo: String, novoValorEstimado: Double) -> Unit,
-    onRemoverCusto: (custoId: String) -> Unit
+    onRemoverCusto: (custoId: String) -> Unit,
+    onRestaurarImovelBackup: (BackupManager.ImovelBackupData) -> Unit
 ) {
     var selectedTabIndex by remember { mutableIntStateOf(0) }
     var custoParaEfetivar by remember { mutableStateOf<Custo?>(null) }
@@ -124,6 +131,48 @@ fun ImovelDetailScreen(
                     }
                 },
                 actions = {
+                    var showOverflowMenu by remember { mutableStateOf(false) }
+                    val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+                        if (uri != null) {
+                            val json = BackupManager.lerJsonDeArquivo(context, uri)
+                            if (json != null) {
+                                val backupData = BackupManager.parseJsonImovelUnico(json)
+                                onRestaurarImovelBackup(backupData)
+                                Toast.makeText(context, "Backup do imóvel restaurado com sucesso!", Toast.LENGTH_LONG).show()
+                            } else {
+                                Toast.makeText(context, "Erro ao ler arquivo de backup do imóvel", Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    }
+
+                    IconButton(onClick = { showOverflowMenu = true }) {
+                        Icon(
+                            imageVector = Icons.Default.MoreVert,
+                            contentDescription = "Mais Opções",
+                            tint = MaterialTheme.colorScheme.onPrimaryContainer
+                        )
+                    }
+                    DropdownMenu(
+                        expanded = showOverflowMenu,
+                        onDismissRequest = { showOverflowMenu = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text("Exportar backup do imóvel") },
+                            onClick = {
+                                showOverflowMenu = false
+                                val json = BackupManager.gerarJsonImovelUnico(imovel, custos)
+                                BackupManager.compartilharArquivoJson(context, "Backup_Imovel_${imovel.titulo.take(15).replace(" ", "_")}.json", json)
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text("Importar backup do imóvel") },
+                            onClick = {
+                                showOverflowMenu = false
+                                importLauncher.launch("application/json")
+                            }
+                        )
+                    }
+
                     IconButton(onClick = {
                         val json = BackupManager.gerarJsonImovelUnico(imovel, custos)
                         BackupManager.compartilharArquivoJson(context, "Backup_Imovel_${imovel.titulo.take(15).replace(" ", "_")}.json", json)

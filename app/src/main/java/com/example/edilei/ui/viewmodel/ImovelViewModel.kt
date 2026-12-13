@@ -233,4 +233,8 @@ class ImovelViewModel(
     fun restaurarBackup(backupData: com.example.edilei.utils.BackupManager.BackupData) {
         repository.restaurarBackup(backupData)
     }
+
+    fun restaurarImovelBackup(imovelBackupData: com.example.edilei.utils.BackupManager.ImovelBackupData) {
+        repository.restaurarImovelBackup(imovelBackupData)
+    }
 }

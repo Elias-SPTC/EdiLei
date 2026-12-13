@@ -32,10 +32,12 @@ import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -173,7 +175,9 @@ fun DashboardScreen(
         }
     ) { innerPadding ->
         LazyColumn(
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(innerPadding),
             contentPadding = PaddingValues(
                 top = 16.dp,
                 bottom = 140.dp,
@@ -182,15 +186,12 @@ fun DashboardScreen(
             ),
             verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            // Seletor de Sócio Ativo no Aparelho (Card Clicável em Tela Cheia)
+            // Sócio Ativo no Aparelho
             item {
-                var expandedSocioMenu by remember { mutableStateOf(false) }
                 val socioAtual = socios.find { it.id == socioAtualId } ?: socios.firstOrNull()
 
                 Card(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { expandedSocioMenu = true },
+                    modifier = Modifier.fillMaxWidth(),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.4f))
                 ) {
                     Row(
@@ -212,13 +213,13 @@ fun DashboardScreen(
                             Spacer(modifier = Modifier.width(12.dp))
                             Column(modifier = Modifier.weight(1f)) {
                                 Text(
-                                    text = "Sócio Ativo (Toque para trocar)",
+                                    text = "Sócio Ativo neste Dispositivo:",
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.SemiBold,
                                     color = MaterialTheme.colorScheme.onSecondaryContainer
                                 )
                                 Text(
-                                    text = socioAtual?.nome ?: "Selecionar Sócio",
+                                    text = socioAtual?.nome ?: "Nenhum sócio",
                                     style = MaterialTheme.typography.bodyLarge,
                                     fontWeight = FontWeight.Bold,
                                     color = MaterialTheme.colorScheme.primary,
@@ -228,19 +229,12 @@ fun DashboardScreen(
                             }
                         }
 
-                        DropdownMenu(
-                            expanded = expandedSocioMenu,
-                            onDismissRequest = { expandedSocioMenu = false }
-                        ) {
-                            socios.forEach { socio ->
-                                DropdownMenuItem(
-                                    text = { Text(socio.nome) },
-                                    onClick = {
-                                        onSelectSocio(socio.id)
-                                        expandedSocioMenu = false
-                                    }
-                                )
-                            }
+                        IconButton(onClick = { showGerenciarSociosDialog = true }) {
+                            Icon(
+                                imageVector = Icons.Default.Edit,
+                                contentDescription = "Editar Sócio",
+                                tint = MaterialTheme.colorScheme.onSecondaryContainer
+                            )
                         }
                     }
                 }

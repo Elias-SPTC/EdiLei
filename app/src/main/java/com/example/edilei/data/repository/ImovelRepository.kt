@@ -801,4 +801,73 @@ class ImovelRepository {
             )
         }
     }
+
+    fun restaurarImovelBackup(imovelBackupData: com.example.edilei.utils.BackupManager.ImovelBackupData) {
+        val imovel = imovelBackupData.imovel ?: return
+        markLocalAction()
+
+        val existe = _imoveis.value.any { it.id == imovel.id }
+        val novaListaImoveis = if (existe) {
+            _imoveis.value.map { if (it.id == imovel.id) imovel else it }
+        } else {
+            _imoveis.value + imovel
+        }
+        _imoveis.value = novaListaImoveis
+        salvarCacheImoveis(novaListaImoveis)
+
+        val outrosCustos = _custos.value.filter { it.imovelId != imovel.id }
+        val novaListaCustos = outrosCustos + imovelBackupData.custos
+        _custos.value = novaListaCustos
+        salvarCacheCustos(novaListaCustos)
+
+        val db = firestore ?: return
+        runCatching {
+            val imovelMap = hashMapOf(
+                "titulo" to imovel.titulo,
+                "endereco" to imovel.enderecoCompleto,
+                "rua" to imovel.rua,
+                "numero" to imovel.numero,
+                "bairro" to imovel.bairro,
+                "cidade" to imovel.cidade,
+                "uf" to imovel.uf,
+                "condominio" to imovel.condominio,
+                "bloco" to imovel.bloco,
+                "apartamento" to imovel.apartamento,
+                "bancoOrigem" to imovel.bancoOrigem,
+                "status" to imovel.status.name,
+                "valorAvaliacao" to imovel.valorAvaliacao,
+                "valorMatricula" to imovel.valorMatricula,
+                "valorMercado" to imovel.valorMercado,
+                "valorLanceArrematado" to imovel.valorLanceArrematado,
+                "valorVendaPretendido" to imovel.valorVendaPretendido,
+                "valorVendaRealizado" to imovel.valorVendaRealizado,
+                "margemLucroDesejada" to imovel.margemLucroDesejada,
+                "dataArrematacao" to imovel.dataArrematacao,
+                "dataPosse" to imovel.dataPosse,
+                "dataRegistro" to imovel.dataRegistro,
+                "dataVenda" to imovel.dataVenda,
+                "cadastradoPorSocioNome" to imovel.cadastradoPorSocioNome,
+                "criadoEm" to imovel.criadoEm
+            )
+            db.collection("imoveis").document(imovel.id).set(imovelMap)
+
+            imovelBackupData.custos.forEach { custo ->
+                val custoMap = hashMapOf(
+                    "imovelId" to custo.imovelId,
+                    "titulo" to custo.titulo,
+                    "categoria" to custo.categoria.name,
+                    "valorEstimado" to custo.valorEstimado,
+                    "valorEfetivado" to custo.valorEfetivado,
+                    "status" to custo.status.name,
+                    "efetuadoPorSocioId" to custo.efetuadoPorSocioId,
+                    "efetuadoPorSocioNome" to custo.efetuadoPorSocioNome,
+                    "dataCriacao" to custo.dataCriacao,
+                    "dataVencimento" to custo.dataVencimento,
+                    "dataEfetivacao" to custo.dataEfetivacao,
+                    "observacoes" to custo.observacoes
+                )
+                db.collection("imoveis").document(imovel.id).collection("custos").document(custo.id).set(custoMap)
+            }
+        }
+    }
 }

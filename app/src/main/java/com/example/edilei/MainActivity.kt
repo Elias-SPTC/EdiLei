@@ -105,6 +105,9 @@ fun EdiLeiApp(
                     },
                     onRemoverCusto = { custoId ->
                         viewModel.removerCusto(custoId)
+                    },
+                    onRestaurarImovelBackup = { backupData ->
+                        viewModel.restaurarImovelBackup(backupData)
                     }
                 )
             } else {
