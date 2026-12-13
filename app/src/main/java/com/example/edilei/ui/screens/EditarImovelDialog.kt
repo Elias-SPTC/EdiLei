@@ -35,6 +35,7 @@ import com.example.edilei.utils.formatarData
 import com.example.edilei.utils.formatBrlSemSimbolo
 import com.example.edilei.utils.parseDataToLong
 import com.example.edilei.utils.parseBrlToDouble
+import com.example.edilei.utils.DatePickerField
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -64,10 +65,10 @@ fun EditarImovelDialog(
     var vendaRealizadaText by remember { mutableStateOf(imovel.valorVendaRealizado?.formatBrlSemSimbolo() ?: "") }
     var margemLucroText by remember { mutableStateOf(imovel.margemLucroDesejada.let { if (it % 1 == 0.0) it.toInt().toString() else it.toString() }) }
 
-    var dataArrematacaoText by remember { mutableStateOf(imovel.dataArrematacao.formatarData().let { if (it == "Não informada") "" else it }) }
-    var dataPosseText by remember { mutableStateOf(imovel.dataPosse.formatarData().let { if (it == "Não informada") "" else it }) }
-    var dataRegistroText by remember { mutableStateOf(imovel.dataRegistro.formatarData().let { if (it == "Não informada") "" else it }) }
-    var dataVendaText by remember { mutableStateOf(imovel.dataVenda.formatarData().let { if (it == "Não informada") "" else it }) }
+    var dataArrematacaoText by remember { mutableStateOf(imovel.dataArrematacao?.formatarData().let { if (it == "Não informada") "" else it } ?: "") }
+    var dataPosseText by remember { mutableStateOf(imovel.dataPosse?.formatarData().let { if (it == "Não informada") "" else it } ?: "") }
+    var dataRegistroText by remember { mutableStateOf(imovel.dataRegistro?.formatarData().let { if (it == "Não informada") "" else it } ?: "") }
+    var dataVendaText by remember { mutableStateOf(imovel.dataVenda?.formatarData().let { if (it == "Não informada") "" else it } ?: "") }
 
     var expandedStatusDropdown by remember { mutableStateOf(false) }
 

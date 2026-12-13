@@ -36,7 +36,7 @@ class ImovelRepository {
     }
 
     private val prefs by lazy {
-        EdiLeilaoApplication.instance.getSharedPreferences("edilei_local_cache", Context.MODE_PRIVATE)
+        EdiLeilaoApplication.instance!!.getSharedPreferences("edilei_local_cache", Context.MODE_PRIVATE)
     }
 
     fun getStoredCurrentSocioId(): String {
@@ -73,7 +73,7 @@ class ImovelRepository {
             toneGen.startTone(ToneGenerator.TONE_DTMF_1, 400)
         }
         runCatching {
-            val context = EdiLeilaoApplication.instance
+            val context = EdiLeilaoApplication.instance!!
             val vibrator = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
                 val vibratorManager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? android.os.VibratorManager
                 vibratorManager?.defaultVibrator

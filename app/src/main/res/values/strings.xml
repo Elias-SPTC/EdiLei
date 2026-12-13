@@ -1,3 +1,136 @@
 <resources>
     <string name="app_name">EdiLeilões</string>
+    
+    <!-- Navegação e Geral -->
+    <string name="title_home">EdiLeilões</string>
+    <string name="nav_gerenciar_socios">Gerenciar Sócios</string>
+    <string name="nav_mais_opcoes">Mais Opções</string>
+    <string name="action_exportar_backup">Exportar backup</string>
+    <string name="fab_novo_imovel">Novo Imóvel</string>
+    <string name="fab_adicionar_custo">Adicionar Custo</string>
+    
+    <!-- Sócios -->
+    <string name="socio_ativo_label">Sócio Ativo (Toque para trocar)</string>
+    <string name="socio_selecionar">Selecionar Sócio</string>
+    <string name="socio_socios_da_parceria">Sócios da Parceria</string>
+    <string name="socio_novo">Novo Sócio</string>
+    <string name="socio_editar">Editar Sócio</string>
+    <string name="socio_nome">Nome do Sócio</string>
+    <string name="socio_email">E-mail de Contato / Firebase</string>
+    <string name="socio_salvar">Salvar Sócio</string>
+    <string name="socio_concluir">Concluir</string>
+    <string name="socio_voltar">Voltar</string>
+    
+    <!-- Carteira -->
+    <string name="carteira_titulo">Carteira de Imóveis</string>
+    <string name="carteira_subtitulo">Imóveis Arrematados e em Gestão</string>
+    <string name="carteira_lances_arrematados">Lances Arrematados</string>
+    <string name="carteira_projecao_lucro">Projeção de Lucro</string>
+    <string name="carteira_nenhum_imovel">Nenhum imóvel cadastrado. Clique no botão \'+\' para cadastrar o primeiro arremate.</string>
+    
+    <!-- Imóvel -->
+    <string name="imovel_valor_lance">Valor Lance</string>
+    <string name="imovel_valor_mercado">Valor Mercado</string>
+    <string name="imovel_venda_pretendida">Venda Pretendida</string>
+    <string name="imovel_editar">Editar Imóvel</string>
+    <string name="imovel_apagar">Apagar Imóvel</string>
+    <string name="imovel_exportar_backup">Exportar Backup do Imóvel</string>
+    <string name="imovel_titulo_dialog">Editar Imóvel</string>
+    <string name="imovel_confirm_apagar">Tem certeza que deseja apagar \'%1$s\' e todos os seus custos associados? Esta ação não pode ser desfeita.</string>
+    <string name="dialog_apagar">Apagar</string>
+    <string name="dialog_cancelar">Cancelar</string>
+    
+    <!-- Custos -->
+    <string name="custo_adicionar_titulo">Adicionar Novo Custo / Conta</string>
+    <string name="custo_titulo_label">Título da Conta / Descrição</string>
+    <string name="custo_categoria_label">Etapa do Leilão / Categoria</string>
+    <string name="custo_valor_estimado_label">Valor Estimado Inicial (R$) (ex: 3.500,00)</string>
+    <string name="custo_botao_adicionar">Adicionar</string>
+    <string name="custo_efetivar_titulo">Efetivar Pagamento de Conta</string>
+    <string name="custo_valor_estimado_inicial">Valor Estimado Inicial</string>
+    <string name="custo_valor_efetivo_label">Valor Efetivo Pago (R$) (ex: 7.500,00)</string>
+    <string name="custo_socio_pagou_label">Sócio Que Pagou / Efetuou PIX</string>
+    <string name="custo_socio_selecione">Selecione o sócio</string>
+    <string name="custo_observacoes_label">Observações / Nº Comprovante</string>
+    <string name="custo_confirmar_efetivacao">Confirmar Efetivação</string>
+    <string name="custo_excluir_titulo">Excluir Custo</string>
+    <string name="custo_excluir_msg">Deseja realmente excluir o custo \'%1$s\'?</string>
+    <string name="custo_excluir">Excluir</string>
+    <string name="custo_editar_pagto">Editar Pagto</string>
+    <string name="custo_editar_custo">Editar Custo</string>
+    <string name="custo_nao_cadastrado">Nenhum custo cadastrado nesta etapa.</string>
+    
+    <!-- Resumo Financeiro -->
+    <string name="resumo_titulo_tab">Resumo &amp; Balanço</string>
+    <string name="resumo_custos_tab">Checklist de Custos</string>
+    <string name="resumo_projecao_titulo">Projeção Financeira do Imóvel</string>
+    <string name="resumo_valor_avaliacao">Valor de Avaliação</string>
+    <string name="resumo_valor_matricula">Valor de Matrícula</string>
+    <string name="resumo_valor_mercado">Valor de Mercado</string>
+    <string name="resumo_lance_arrematado">Lance Arrematado</string>
+    <string name="resumo_venda_pretendida">Venda Pretendida</string>
+    <string name="resumo_venda_calculada">Venda Calculada</string>
+    <string name="resumo_custo_total_atual">Custo Total Atual</string>
+    <string name="resumo_lucro_roi">Lucro (ROI)</string>
+    <string name="resumo_avaliacao_mercado_titulo">Avaliação Inteligente de Mercado</string>
+    <string name="resumo_desconto_mercado">Desconto s/ Mercado</string>
+    <string name="resumo_lucro_potencial">Lucro Potencial (Mercado)</string>
+    <string name="resumo_divisao_aportes">Divisão de Aportes entre Sócios</string>
+    <string name="resumo_aportes_registro">Registrado conforme as contas foram efetivadas por cada um:</string>
+    <string name="resumo_aporte">Aporte</string>
+    <string name="resumo_lucro_socio">Lucro</string>
+    <string name="resumo_total_pago">Total Pago/Efetivado Até o Momento</string>
+    
+    <!-- Cadastro Imóvel -->
+    <string name="cadastro_imovel_titulo">Cadastrar Imóvel de Leilão</string>
+    <string name="cadastro_imovel_dados">Dados do Imóvel</string>
+    <string name="cadastro_identificacao">Identificação / Título</string>
+    <string name="cadastro_endereco_detalhado">Endereço Detalhado</string>
+    <string name="cadastro_logradouro">Logradouro / Rua / Av.</string>
+    <string name="cadastro_numero">Nº</string>
+    <string name="cadastro_apartamento">Apt / Unidade</string>
+    <string name="cadastro_bloco">Bloco</string>
+    <string name="cadastro_condominio">Condomínio / Edifício (Opcional)</string>
+    <string name="cadastro_bairro">Bairro</string>
+    <string name="cadastro_cidade">Cidade</string>
+    <string name="cadastro_uf">UF</string>
+    <string name="cadastro_valores_leilao">Valores &amp; Leilão</string>
+    <string name="cadastro_banco_origem">Banco / Origem do Leilão</string>
+    <string name="cadastro_valor_avaliacao_banco">Valor de Avaliação Banco (R$) (ex: 380.000,00)</string>
+    <string name="cadastro_valor_mercado_real">Valor Real de Mercado (R$) (Opcional)</string>
+    <string name="cadastro_valor_matricula">Valor de Matrícula / Venal (R$) (ex: 320.000,00)</string>
+    <string name="cadastro_valor_lance">Valor do Lance (R$) (ex: 195.000,00)</string>
+    <string name="cadastro_valor_venda_pretendida">Valor Pretendido Venda (R$) (ex: 340.000,00)</string>
+    <string name="cadastro_margem_lucro">Margem de Lucro Desejada (%) (ex: 30)</string>
+    <string name="cadastro_data_evento">Data do Evento</string>
+    <string name="cadastro_data_arrematacao">Data de Arrematação / Compra</string>
+    <string name="cadastro_botao_cadastrar">Cadastrar &amp; Gerar Checklist</string>
+    
+    <!-- Edição Imóvel -->
+    <string name="edicao_identificacao">Identificação</string>
+    <string name="edicao_endereco_detalhado">Endereço Detalhado</string>
+    <string name="edicao_valores_status">Valores &amp; Status no Leilão</string>
+    <string name="edicao_banco_origem">Banco / Origem</string>
+    <string name="edicao_status_imovel">Status do Imóvel</string>
+    <string name="edicao_valor_avaliacao">Valor de Avaliação (R$)</string>
+    <string name="edicao_valor_matricula_venal">Valor de Matrícula / Venal (R$)</string>
+    <string name="edicao_valor_mercado_real_opcional">Valor Real de Mercado (R$) (Opcional)</string>
+    <string name="edicao_valor_lance_imovel">Valor do Lance (R$)</string>
+    <string name="edicao_venda_pretendida_imovel">Venda Pretendida (R$)</string>
+    <string name="edicao_venda_realizada">Venda Realizada Final (R$)</string>
+    <string name="edicao_margem_lucro_desejada">Margem de Lucro Desejada (%)</string>
+    <string name="edicao_linha_tempo">Linha do Tempo (Datas dos Eventos)</string>
+    <string name="edicao_data_arrematacao">Data de Arrematação / Compra</string>
+    <string name="edicao_data_posse">Data de Posse / Chaves</string>
+    <string name="edicao_data_registro">Data de Registro em Cartório</string>
+    <string name="edicao_data_venda">Data de Venda</string>
+    <string name="edicao_botao_salvar">Salvar Alterações</string>
+    
+    <!-- Status -->
+    <string name="status_em_analise">Em Análise</string>
+    <string name="status_arrematado">Arrematado</string>
+    <string name="status_desocupacao">Em Desocupação</string>
+    <string name="status_reforma">Em Reforma</string>
+    <string name="status_a_venda">À Venda</string>
+    <string name="status_vendido">Vendido</string>
 </resources>
