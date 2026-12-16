@@ -15,6 +15,7 @@ import com.example.edilei.data.model.ResumoFinanceiro
 import com.example.edilei.data.model.Socio
 import com.example.edilei.data.model.StatusCusto
 import com.example.edilei.data.model.StatusImovel
+import com.google.firebase.auth.FirebaseAuth
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.ListenerRegistration
 import kotlinx.coroutines.flow.Flow
@@ -37,6 +38,37 @@ class ImovelRepository {
 
     private val prefs by lazy {
         EdiLeilaoApplication.instance!!.getSharedPreferences("edilei_local_cache", Context.MODE_PRIVATE)
+    }
+
+    private val pendingCustosUpsertIds = mutableSetOf<String>().apply {
+        addAll(prefs.getStringSet("pending_custos_upsert", emptySet()) ?: emptySet())
+    }
+    private val pendingCustosDeleteIds = mutableSetOf<String>().apply {
+        addAll(prefs.getStringSet("pending_custos_delete", emptySet()) ?: emptySet())
+    }
+
+    private fun persistPendingCustos() {
+        prefs.edit()
+            .putStringSet("pending_custos_upsert", pendingCustosUpsertIds.toSet())
+            .putStringSet("pending_custos_delete", pendingCustosDeleteIds.toSet())
+            .apply()
+    }
+
+    private fun marcarCustoPendenteUpsert(custoId: String) {
+        pendingCustosDeleteIds.remove(custoId)
+        pendingCustosUpsertIds.add(custoId)
+        persistPendingCustos()
+    }
+
+    private fun marcarCustoPendenteDelete(custoId: String) {
+        pendingCustosUpsertIds.remove(custoId)
+        pendingCustosDeleteIds.add(custoId)
+        persistPendingCustos()
+    }
+
+    private fun limparCustoPendente(custoId: String) {
+        val mudou = pendingCustosUpsertIds.remove(custoId) || pendingCustosDeleteIds.remove(custoId)
+        if (mudou) persistPendingCustos()
     }
 
     fun getStoredCurrentSocioId(): String {
@@ -90,8 +122,24 @@ class ImovelRepository {
     private var imoveisListener: ListenerRegistration? = null
     private val custosListeners = mutableMapOf<String, ListenerRegistration>()
 
+    private var syncIniciada = false
+
     init {
         carregarCacheLocal()
+        iniciarSincronizacaoQuandoAutenticado()
+    }
+
+    private fun iniciarSincronizacaoQuandoAutenticado() {
+        val auth = FirebaseAuth.getInstance()
+        auth.addAuthStateListener { firebaseAuth ->
+            iniciarSincronizacaoSePronto(firebaseAuth.currentUser != null)
+        }
+        iniciarSincronizacaoSePronto(auth.currentUser != null)
+    }
+
+    private fun iniciarSincronizacaoSePronto(autenticado: Boolean) {
+        if (syncIniciada || !autenticado) return
+        syncIniciada = true
         iniciarSincronizacaoFirestore()
     }
 
@@ -394,7 +442,7 @@ class ImovelRepository {
                     }
 
                     val outrosCustos = _custos.value.filter { it.imovelId != imovelId }
-                    val novaLista = outrosCustos + custosNuvem
+                    val novaLista = outrosCustos + mesclarCustosDoImovel(imovelId, custosNuvem)
                     val mudou = _custos.value != novaLista
                     _custos.value = novaLista
                     salvarCacheCustos(novaLista)
@@ -404,6 +452,19 @@ class ImovelRepository {
                     }
                 }
             custosListeners[imovelId] = listener
+        }
+    }
+
+    private fun mesclarCustosDoImovel(imovelId: String, custosNuvem: List<Custo>): List<Custo> {
+        val local = _custos.value.filter { it.imovelId == imovelId }
+        val localPorId = local.associateBy { it.id }
+        val serverPorId = custosNuvem.associateBy { it.id }
+        val ids = (serverPorId.keys + localPorId.keys).filterNot { it in pendingCustosDeleteIds }
+        return ids.mapNotNull { id ->
+            when {
+                id in pendingCustosUpsertIds -> localPorId[id] ?: serverPorId[id]
+                else -> serverPorId[id] ?: localPorId[id]
+            }
         }
     }
 
@@ -441,6 +502,7 @@ class ImovelRepository {
         _custos.value = novaListaCustos
         salvarCacheImoveis(novaListaImoveis)
         salvarCacheCustos(novaListaCustos)
+        custosIniciais.forEach { marcarCustoPendenteUpsert(it.id) }
 
         val db = firestore ?: return
         runCatching {
@@ -488,7 +550,10 @@ class ImovelRepository {
                     "dataEfetivacao" to custo.dataEfetivacao,
                     "observacoes" to custo.observacoes
                 )
-                db.collection("imoveis").document(imovel.id).collection("custos").document(custo.id).set(custoMap)
+                db.collection("imoveis").document(imovel.id).collection("custos").document(custo.id)
+                    .set(custoMap)
+                    .addOnSuccessListener { limparCustoPendente(custo.id) }
+                    .addOnFailureListener { triggerSyncAlert("⚠️ Falha ao sincronizar o custo \"${custo.titulo}\". A alteração foi salva apenas neste aparelho.") }
             }
         }
     }
@@ -534,12 +599,14 @@ class ImovelRepository {
 
     fun removerImovel(imovelId: String) {
         markLocalAction()
+        val custosIdsRemovidos = _custos.value.filter { it.imovelId == imovelId }.map { it.id }
         val novaListaImoveis = _imoveis.value.filter { it.id != imovelId }
         val novaListaCustos = _custos.value.filter { it.imovelId != imovelId }
         _imoveis.value = novaListaImoveis
         _custos.value = novaListaCustos
         salvarCacheImoveis(novaListaImoveis)
         salvarCacheCustos(novaListaCustos)
+        custosIdsRemovidos.forEach { marcarCustoPendenteDelete(it) }
 
         val db = firestore ?: return
         runCatching {
@@ -552,6 +619,7 @@ class ImovelRepository {
         val novaLista = _custos.value + custo
         _custos.value = novaLista
         salvarCacheCustos(novaLista)
+        marcarCustoPendenteUpsert(custo.id)
 
         val db = firestore ?: return
         runCatching {
@@ -569,7 +637,10 @@ class ImovelRepository {
                 "dataEfetivacao" to custo.dataEfetivacao,
                 "observacoes" to custo.observacoes
             )
-            db.collection("imoveis").document(custo.imovelId).collection("custos").document(custo.id).set(custoMap)
+            db.collection("imoveis").document(custo.imovelId).collection("custos").document(custo.id)
+                .set(custoMap)
+                .addOnSuccessListener { limparCustoPendente(custo.id) }
+                .addOnFailureListener { triggerSyncAlert("⚠️ Falha ao sincronizar o custo \"${custo.titulo}\". A alteração foi salva apenas neste aparelho.") }
         }
     }
 
@@ -583,6 +654,7 @@ class ImovelRepository {
         val novaLista = _custos.value.map { if (it.id == custoId) custoAtualizado else it }
         _custos.value = novaLista
         salvarCacheCustos(novaLista)
+        marcarCustoPendenteUpsert(custoId)
 
         val db = firestore ?: return
         runCatching {
@@ -595,6 +667,8 @@ class ImovelRepository {
                 .collection("custos")
                 .document(custoId)
                 .update(updateMap)
+                .addOnSuccessListener { limparCustoPendente(custoId) }
+                .addOnFailureListener { triggerSyncAlert("⚠️ Falha ao sincronizar a edição do custo. A alteração foi salva apenas neste aparelho.") }
         }
     }
 
@@ -604,6 +678,7 @@ class ImovelRepository {
         val novaLista = _custos.value.filter { it.id != custoId }
         _custos.value = novaLista
         salvarCacheCustos(novaLista)
+        marcarCustoPendenteDelete(custoId)
 
         val db = firestore ?: return
         runCatching {
@@ -612,6 +687,8 @@ class ImovelRepository {
                 .collection("custos")
                 .document(custoId)
                 .delete()
+                .addOnSuccessListener { limparCustoPendente(custoId) }
+                .addOnFailureListener { triggerSyncAlert("⚠️ Falha ao sincronizar a exclusão do custo. A alteração foi salva apenas neste aparelho.") }
         }
     }
 
@@ -638,6 +715,7 @@ class ImovelRepository {
         val novaLista = _custos.value.map { if (it.id == custoId) custoAtualizado else it }
         _custos.value = novaLista
         salvarCacheCustos(novaLista)
+        marcarCustoPendenteUpsert(custoId)
 
         val db = firestore ?: return
         runCatching {
@@ -654,6 +732,8 @@ class ImovelRepository {
                 .collection("custos")
                 .document(custoId)
                 .update(updateMap)
+                .addOnSuccessListener { limparCustoPendente(custoId) }
+                .addOnFailureListener { triggerSyncAlert("⚠️ Falha ao sincronizar a efetivação do custo. A alteração foi salva apenas neste aparelho.") }
         }
     }
 
