@@ -6,6 +6,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -331,6 +332,10 @@ fun ResumoTabContent(
     resumo: ResumoFinanceiro?,
     currencyFormatter: NumberFormat
 ) {
+    val darkTheme = isSystemInDarkTheme()
+    val successColor = if (darkTheme) Color(0xFF81C784) else Color(0xFF2E7D32)
+    val errorColor = if (darkTheme) Color(0xFFE57373) else Color(0xFFC62828)
+
     if (resumo == null) return
 
     LazyColumn(
@@ -440,7 +445,7 @@ fun ResumoTabContent(
                                 "${currencyFormatter.format(resumo.lucroProjetado)} (${String.format(Locale.getDefault(), "%.1f", resumo.roiProjetadoPercentual)}%)",
                                 style = MaterialTheme.typography.bodyLarge,
                                 fontWeight = FontWeight.Bold,
-                                color = if (resumo.lucroProjetado >= 0) Color(0xFF2E7D32) else Color(0xFFC62828)
+                                color = if (resumo.lucroProjetado >= 0) successColor else errorColor
                             )
                         }
                     }
@@ -475,7 +480,7 @@ fun ResumoTabContent(
                                     "${String.format(Locale.getDefault(), "%.1f", desc)}%",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF2E7D32)
+                                    color = successColor
                                 )
                             }
 
@@ -487,7 +492,7 @@ fun ResumoTabContent(
                                     "${currencyFormatter.format(lucroM)} (${String.format(Locale.getDefault(), "%.1f", roiM)}%)",
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.Bold,
-                                    color = if (lucroM >= 0) Color(0xFF2E7D32) else Color(0xFFC62828)
+                                    color = if (lucroM >= 0) successColor else errorColor
                                 )
                             }
                         }
@@ -573,7 +578,7 @@ fun ResumoTabContent(
                                     text = "Lucro: ${currencyFormatter.format(aporte.lucroProjetadoSocio)}",
                                     style = MaterialTheme.typography.bodySmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF2E7D32)
+                                    color = successColor
                                 )
                             }
 
@@ -722,13 +727,21 @@ fun CustoItemRow(
     onEditarCustoClick: () -> Unit,
     onRemoverClick: () -> Unit
 ) {
+    val darkTheme = isSystemInDarkTheme()
+    val successColor = if (darkTheme) Color(0xFF81C784) else Color(0xFF2E7D32)
+    val pendingTint = if (darkTheme) Color(0xFFFFB74D) else Color(0xFFE65100)
+
     val isEfetivado = custo.status == StatusCusto.EFETIVADO
     var showDeleteCostDialog by remember { mutableStateOf(false) }
 
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
-            containerColor = if (isEfetivado) Color(0xFFF1F8E9) else MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)
+            containerColor = if (isEfetivado) {
+                if (darkTheme) Color(0xFF1B381B) else Color(0xFFF1F8E9)
+            } else {
+                MaterialTheme.colorScheme.surfaceVariant.copy(alpha = if (darkTheme) 0.4f else 0.5f)
+            }
         ),
         shape = RoundedCornerShape(8.dp)
     ) {
@@ -751,7 +764,7 @@ fun CustoItemRow(
                     Icon(
                         imageVector = if (isEfetivado) Icons.Default.CheckCircle else Icons.Default.Schedule,
                         contentDescription = null,
-                        tint = if (isEfetivado) Color(0xFF2E7D32) else Color(0xFFE65100),
+                        tint = if (isEfetivado) successColor else pendingTint,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(6.dp))
@@ -783,7 +796,7 @@ fun CustoItemRow(
                     text = "Valor Pago: ${currencyFormatter.format(custo.valorEfetivado ?: 0.0)}",
                     style = MaterialTheme.typography.bodySmall,
                     fontWeight = FontWeight.Bold,
-                    color = Color(0xFF2E7D32)
+                    color = successColor
                 )
                 Text(
                     text = "Efetivado por: ${custo.efetuadoPorSocioNome ?: "Desconhecido"}",
@@ -814,7 +827,7 @@ fun CustoItemRow(
                 if (!isEfetivado) {
                     Button(
                         onClick = onEfetivarClick,
-                        colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF2E7D32)),
+                        colors = ButtonDefaults.buttonColors(containerColor = successColor),
                         modifier = Modifier.height(32.dp)
                     ) {
                         Text("Efetivar", style = MaterialTheme.typography.labelSmall)

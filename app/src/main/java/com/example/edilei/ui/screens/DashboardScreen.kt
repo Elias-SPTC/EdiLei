@@ -5,6 +5,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -86,6 +87,8 @@ fun DashboardScreen(
     var showSelecionarSocioDialog by remember { mutableStateOf(false) }
     var showOverflowMenu by remember { mutableStateOf(false) }
     val context = LocalContext.current
+    val darkTheme = isSystemInDarkTheme()
+    val successColor = if (darkTheme) Color(0xFF81C784) else Color(0xFF2E7D32)
 
     val importLauncher = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
         if (uri != null) {
@@ -268,7 +271,7 @@ fun DashboardScreen(
                             Icon(
                                 imageVector = Icons.AutoMirrored.Filled.TrendingUp,
                                 contentDescription = null,
-                                tint = Color(0xFF2E7D32)
+                                tint = successColor
                             )
                         }
 
@@ -292,7 +295,7 @@ fun DashboardScreen(
                                     currencyFormatter.format(lucroTotalProjetado),
                                     style = MaterialTheme.typography.titleSmall,
                                     fontWeight = FontWeight.Bold,
-                                    color = Color(0xFF2E7D32)
+                                    color = successColor
                                 )
                             }
                         }
@@ -459,6 +462,9 @@ fun ImovelCardRow(
     onClick: () -> Unit,
     onEditarClick: () -> Unit
 ) {
+    val darkTheme = isSystemInDarkTheme()
+    val successColor = if (darkTheme) Color(0xFF81C784) else Color(0xFF2E7D32)
+
     Card(
         modifier = Modifier
             .fillMaxWidth()
@@ -543,7 +549,7 @@ fun ImovelCardRow(
                         currencyFormatter.format(imovel.valorVendaPretendido),
                         style = MaterialTheme.typography.bodyMedium,
                         fontWeight = FontWeight.Bold,
-                        color = Color(0xFF2E7D32)
+                        color = successColor
                     )
                 }
             }
@@ -553,13 +559,14 @@ fun ImovelCardRow(
 
 @Composable
 fun StatusBadge(status: StatusImovel) {
+    val darkTheme = isSystemInDarkTheme()
     val (bgColor, textColor) = when (status) {
-        StatusImovel.EM_ANALISE -> Color(0xFFFFF3E0) to Color(0xFFE65100)
-        StatusImovel.ARREMATADO -> Color(0xFFE3F2FD) to Color(0xFF1565C0)
-        StatusImovel.DESOCUPACAO -> Color(0xFFF3E5F5) to Color(0xFF7B1FA2)
-        StatusImovel.REFORMA -> Color(0xFFE8F5E9) to Color(0xFF2E7D32)
-        StatusImovel.A_VENDA -> Color(0xFFFFF8E1) to Color(0xFFF57F17)
-        StatusImovel.VENDIDO -> Color(0xFFE0F2F1) to Color(0xFF00695C)
+        StatusImovel.EM_ANALISE -> if (darkTheme) Color(0xFF3E2723) to Color(0xFFFFB74D) else Color(0xFFFFF3E0) to Color(0xFFE65100)
+        StatusImovel.ARREMATADO -> if (darkTheme) Color(0xFF0D324D) to Color(0xFF90CAF9) else Color(0xFFE3F2FD) to Color(0xFF1565C0)
+        StatusImovel.DESOCUPACAO -> if (darkTheme) Color(0xFF4A148C).copy(alpha = 0.5f) to Color(0xFFCE93D8) else Color(0xFFF3E5F5) to Color(0xFF7B1FA2)
+        StatusImovel.REFORMA -> if (darkTheme) Color(0xFF1B381B) to Color(0xFF81C784) else Color(0xFFE8F5E9) to Color(0xFF2E7D32)
+        StatusImovel.A_VENDA -> if (darkTheme) Color(0xFF3E2723).copy(alpha = 0.6f) to Color(0xFFFFD54F) else Color(0xFFFFF8E1) to Color(0xFFF57F17)
+        StatusImovel.VENDIDO -> if (darkTheme) Color(0xFF004D40).copy(alpha = 0.5f) to Color(0xFF80CBC4) else Color(0xFFE0F2F1) to Color(0xFF00695C)
     }
 
     Box(
